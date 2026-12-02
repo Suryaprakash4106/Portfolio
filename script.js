@@ -146,9 +146,8 @@ if (rotEl) rotateProfessions();
 
 // ── IMAGE POPUP ────────────────────────────
 function openPopup(src) {
-  const popup = document.getElementById('imagePopup');
-  const img = document.getElementById('popupImage');
-  if (popup && img) { img.src = src; popup.classList.add('active'); document.body.style.overflow = 'hidden'; }
+  if (!src) return;
+  window.open(src, '_blank', 'noopener,noreferrer');
 }
 function closePopup() {
   document.getElementById('imagePopup')?.classList.remove('active');
@@ -159,11 +158,31 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closePopup()
 
 function swapImg(id, src) {
   const el = document.getElementById(id);
-  if (!el) return;
+  if (!el || !src) return;
   el.style.opacity = '0';
   el.style.transition = 'opacity 0.15s ease';
   setTimeout(() => { el.src = src; el.style.opacity = '1'; }, 150);
 }
+
+// Make every project screenshot open its full-size file in a new tab.
+// Thumbnail links also update the card's main preview before opening.
+document.querySelectorAll('.project-card .proj-img-wrap img, .project-card .card-thumbs img').forEach(img => {
+  const source = img.getAttribute('src');
+  if (!source || img.parentElement?.tagName === 'A') return;
+
+  const swapMatch = img.getAttribute('onclick')?.match(/swapImg\('([^']+)'/);
+  img.removeAttribute('onclick');
+
+  const link = document.createElement('a');
+  link.href = source;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.setAttribute('aria-label', `Open ${img.alt || 'project'} image in a new tab`);
+  if (swapMatch) link.addEventListener('click', () => swapImg(swapMatch[1], source));
+
+  img.parentNode.insertBefore(link, img);
+  link.appendChild(img);
+});
 
 // ── PROJECT CAROUSEL ───────────────────────
 (function () {
