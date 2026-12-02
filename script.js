@@ -102,23 +102,6 @@ window.addEventListener('scroll', () => {
 
 // ── ROTATING PROFESSIONS ───────────────────
 // ── ABOUT PHOTO 3D TILT (auto-roll + mouse-tracked hover tilt) ──
-const aboutFrame = document.querySelector('.about-img-frame');
-if (aboutFrame) {
-  aboutFrame.addEventListener('mousemove', (e) => {
-    const rect = aboutFrame.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const rotateY = ((x - rect.width / 2) / (rect.width / 2)) * 18;
-    const rotateX = -((y - rect.height / 2) / (rect.height / 2)) * 18;
-    aboutFrame.classList.add('tilting');
-    aboutFrame.style.transform = `rotateY(${rotateY}deg) rotateX(${rotateX}deg)`;
-  });
-  aboutFrame.addEventListener('mouseleave', () => {
-    aboutFrame.classList.remove('tilting');
-    aboutFrame.style.transform = '';
-  });
-}
-
 const professions = ['Full-Stack Developer', 'IoT & Automation Engineer', 'React.js Developer', 'Software Tester', 'AI App Builder'];
 let profIndex = 0;
 const rotEl = document.getElementById('rotatingProf');
