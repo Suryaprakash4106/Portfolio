@@ -146,8 +146,13 @@ if (rotEl) rotateProfessions();
 
 // ── IMAGE POPUP ────────────────────────────
 function openPopup(src) {
-  if (!src) return;
-  window.open(src, '_blank', 'noopener,noreferrer');
+  const popup = document.getElementById('imagePopup');
+  const img = document.getElementById('popupImage');
+  if (!src || !popup || !img) return;
+  img.src = src;
+  popup.classList.add('active');
+  document.body.style.overflow = 'hidden';
+  popup.querySelector('.close-popup')?.focus();
 }
 function closePopup() {
   document.getElementById('imagePopup')?.classList.remove('active');
@@ -164,24 +169,26 @@ function swapImg(id, src) {
   setTimeout(() => { el.src = src; el.style.opacity = '1'; }, 150);
 }
 
-// Make every project screenshot open its full-size file in a new tab.
-// Thumbnail links also update the card's main preview before opening.
+// Project screenshots open in the in-page popup; thumbnails also update the card preview.
 document.querySelectorAll('.project-card .proj-img-wrap img, .project-card .card-thumbs img').forEach(img => {
-  const source = img.getAttribute('src');
-  if (!source || img.parentElement?.tagName === 'A') return;
-
+  const isThumbnail = Boolean(img.closest('.card-thumbs'));
   const swapMatch = img.getAttribute('onclick')?.match(/swapImg\('([^']+)'/);
   img.removeAttribute('onclick');
+  img.tabIndex = 0;
+  img.setAttribute('role', 'button');
+  img.setAttribute('aria-label', `View ${img.alt || 'project'} image larger`);
 
-  const link = document.createElement('a');
-  link.href = source;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  link.setAttribute('aria-label', `Open ${img.alt || 'project'} image in a new tab`);
-  if (swapMatch) link.addEventListener('click', () => swapImg(swapMatch[1], source));
-
-  img.parentNode.insertBefore(link, img);
-  link.appendChild(img);
+  const showImage = () => {
+    if (isThumbnail && swapMatch) swapImg(swapMatch[1], img.src);
+    openPopup(img.src);
+  };
+  img.addEventListener('click', showImage);
+  img.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      showImage();
+    }
+  });
 });
 
 // ── PROJECT CAROUSEL ───────────────────────
@@ -211,10 +218,13 @@ document.querySelectorAll('.project-card .proj-img-wrap img, .project-card .card
   }
 
   function getVisible() {
-    const w = track.parentElement?.offsetWidth || window.innerWidth;
-    if (w < 650) return 1;
-    if (w < 950) return 2;
-    return 3;
+    const viewport = track.parentElement;
+    if (!viewport) return 1;
+    const style = window.getComputedStyle(viewport);
+    const innerWidth = viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    if (innerWidth >= 1068) return 3;
+    if (innerWidth >= 680) return 2;
+    return 1;
   }
 
   function getMaxIndex() {
@@ -229,7 +239,22 @@ document.querySelectorAll('.project-card .proj-img-wrap img, .project-card .card
     const gap = 24;
     const cardEl = visibleCards.find(c => c.style.display !== 'none');
     const cardW = (cardEl?.offsetWidth || 340) + gap;
-    track.style.transform = `translateX(-${cur * cardW}px)`;
+    const viewport = track.parentElement;
+    const viewportStyle = viewport ? window.getComputedStyle(viewport) : null;
+    const innerWidth = viewport && viewportStyle
+      ? viewport.clientWidth - parseFloat(viewportStyle.paddingLeft) - parseFloat(viewportStyle.paddingRight)
+      : window.innerWidth;
+    if (visibleCards.length <= vis) {
+      track.style.width = '100%';
+      track.style.justifyContent = 'center';
+      track.style.paddingLeft = '';
+      track.style.transform = 'translateX(0)';
+    } else {
+      track.style.width = '';
+      track.style.justifyContent = 'flex-start';
+      track.style.paddingLeft = vis === 1 ? `${Math.max(2, (innerWidth - (cardEl?.offsetWidth || 340)) / 2)}px` : '';
+      track.style.transform = `translateX(-${cur * cardW}px)`;
+    }
 
     visibleCards.forEach((c, i) => {
       const center = cur + Math.floor(vis / 2);
@@ -255,23 +280,6 @@ document.querySelectorAll('.project-card .proj-img-wrap img, .project-card .card
     const diff = e.changedTouches[0].clientX - startX;
     if (Math.abs(diff) > 40) goTo(diff < 0 ? cur + 1 : cur - 1);
     startX = 0;
-  });
-
-  allCards.forEach(card => {
-    card.addEventListener('mousemove', e => {
-      if (!card.classList.contains('active-card')) return;
-      const r = card.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      const rx = ((y - r.height / 2) / r.height) * -7;
-      const ry = ((x - r.width / 2) / r.width) * 7;
-      card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-8px)`;
-    });
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = '';
-      if (card.classList.contains('active-card')) {
-        card.style.transform = 'translateY(-8px)';
-      }
-    });
   });
 
   let autoTimer = setInterval(() => goTo(cur + 1 > getMaxIndex() ? 0 : cur + 1), 5000);
