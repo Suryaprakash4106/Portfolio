@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Suryaprakash K | Full Stack Developer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://ajax.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
 </head>
 <body>
 
@@ -131,8 +133,11 @@
         <div class="about-image-wrap">
           <div class="about-img-frame">
             <div class="morph-border"></div>
-            <img src="Suryaprakash-fullbody-nobg.png" alt="About me" class="about-img"
-              onerror="this.src='https://via.placeholder.com/400x500/0d1526/00d2ff?text=Surya'">
+            <model-viewer id="aboutModel" class="about-model" src="models/model-natural-pose.glb"
+              poster="Suryaprakash-fullbody-nobg.png" alt="3D standing model of Surya Prakash"
+              camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="12deg"
+              interaction-prompt="none" disable-zoom shadow-intensity="0.7" exposure="1">
+            </model-viewer>
             <div class="about-img-accent"></div>
           </div>
           <div class="about-stats">
