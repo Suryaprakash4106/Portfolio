@@ -85,17 +85,6 @@ document.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click
   hamburger?.classList.remove('active');
 }));
 
-const aboutModel = document.getElementById('aboutModel');
-if (aboutModel && window.matchMedia) {
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const syncModelMotion = () => {
-    if (reducedMotion.matches) aboutModel.removeAttribute('auto-rotate');
-    else aboutModel.setAttribute('auto-rotate', '');
-  };
-  syncModelMotion();
-  reducedMotion.addEventListener?.('change', syncModelMotion);
-}
-
 document.addEventListener('click', e => {
   if (!hamburger?.contains(e.target) && !navLinks?.contains(e.target)) {
     navLinks?.classList.remove('active');
