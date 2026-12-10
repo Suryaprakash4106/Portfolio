@@ -85,6 +85,27 @@ document.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click
   hamburger?.classList.remove('active');
 }));
 
+const certPreviewTriggers = [...document.querySelectorAll('.cert-preview-trigger')];
+const closeCertificatePreviews = except => certPreviewTriggers.forEach(button => {
+  if (button !== except) {
+    button.classList.remove('is-preview-open');
+    button.setAttribute('aria-expanded', 'false');
+  }
+});
+certPreviewTriggers.forEach(button => button.addEventListener('click', () => {
+  if (!window.matchMedia('(hover: none)').matches) return;
+  const open = !button.classList.contains('is-preview-open');
+  closeCertificatePreviews(button);
+  button.classList.toggle('is-preview-open', open);
+  button.setAttribute('aria-expanded', String(open));
+}));
+document.addEventListener('click', event => {
+  if (!event.target.closest('.cert-preview-trigger')) closeCertificatePreviews();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeCertificatePreviews();
+});
+
 document.addEventListener('click', e => {
   if (!hamburger?.contains(e.target) && !navLinks?.contains(e.target)) {
     navLinks?.classList.remove('active');
