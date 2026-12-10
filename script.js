@@ -85,25 +85,35 @@ document.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click
   hamburger?.classList.remove('active');
 }));
 
-const certPreviewTriggers = [...document.querySelectorAll('.cert-preview-trigger')];
-const closeCertificatePreviews = except => certPreviewTriggers.forEach(button => {
+const mediaPreviewTriggers = [...document.querySelectorAll('.cert-preview-trigger, .pub-preview-trigger')];
+const closeMediaPreviews = except => mediaPreviewTriggers.forEach(button => {
   if (button !== except) {
     button.classList.remove('is-preview-open');
     button.setAttribute('aria-expanded', 'false');
   }
 });
-certPreviewTriggers.forEach(button => button.addEventListener('click', () => {
-  if (!window.matchMedia('(hover: none)').matches) return;
+const toggleMediaPreview = button => {
   const open = !button.classList.contains('is-preview-open');
-  closeCertificatePreviews(button);
+  closeMediaPreviews(button);
   button.classList.toggle('is-preview-open', open);
   button.setAttribute('aria-expanded', String(open));
-}));
+};
+mediaPreviewTriggers.forEach(button => {
+  button.addEventListener('click', () => {
+    if (window.matchMedia('(hover: none)').matches) toggleMediaPreview(button);
+  });
+  button.addEventListener('keydown', event => {
+    if ((event.key === 'Enter' || event.key === ' ') && button.matches('.pub-preview-trigger')) {
+      event.preventDefault();
+      toggleMediaPreview(button);
+    }
+  });
+});
 document.addEventListener('click', event => {
-  if (!event.target.closest('.cert-preview-trigger')) closeCertificatePreviews();
+  if (!event.target.closest('.cert-preview-trigger, .pub-preview-trigger')) closeMediaPreviews();
 });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') closeCertificatePreviews();
+  if (event.key === 'Escape') closeMediaPreviews();
 });
 
 document.addEventListener('click', e => {
